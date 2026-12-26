@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0f17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ham Band Plans">
+    <link id="pwa-manifest-link" rel="manifest" href="./manifest.json">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="./icon-192.png">
+    <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b0f17'/%3E%3Cg fill='none' stroke='%2338bdf8' stroke-width='12' stroke-linecap='round'%3E%3Cpath d='M58 130a54 54 0 0 1 76 0'/%3E%3Cpath d='M36 108a84 84 0 0 1 120 0'/%3E%3Cpath d='M78 152a26 26 0 0 1 36 0'/%3E%3C/g%3E%3Ccircle cx='96' cy='158' r='10' fill='%2338bdf8'/%3E%3C/svg%3E">
+    <title>US Ham Radio Band Plans</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        shack: {
+                            bg: '#0b0f17',
+                            card: '#131a26',
+                            cardHover: '#192231',
+                            border: '#253147',
+                            accent: '#38bdf8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button, a, input {
+            touch-action: manipulation;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.5);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .safe-header {
+            padding-top: env(safe-area-inset-top);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+        .safe-body {
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+        .safe-sheet {
+            padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+        }
+        .subband-panel {
+            transition: max-height 0.3s ease-out, opacity 0.25s ease-out;
+        }
+        .bg-restricted-hatch {
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(148, 163, 184, 0.25),
+                rgba(148, 163, 184, 0.25) 4px,
+                transparent 4px,
+                transparent 8px
+            );
+        }
+
+        /* =========================================================
+           Self-Contained Offline CSS Fallback (No CDN Required)
+           Ensures crisp dark mode, layout, & sized SVGs when offline
+           ========================================================= */
+        :root {
+            color-scheme: dark;
+        }
+        html:not(.dark) {
+            color-scheme: light;
+        }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            background-color: #0b0f17;
+            color: #e2e8f0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+        html:not(.dark) body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Critical SVG Sizing Safeguards (prevents giant offline icons) */
+        svg {
+            display: inline-block;
+            flex-shrink: 0;
+            max-width: 100%;
+            vertical-align: middle;
+        }
+        svg.w-4, svg.h-4 { width: 1rem; height: 1rem; }
+        svg.w-5, svg.h-5 { width: 1.25rem; height: 1.25rem; }
+        svg.w-6, svg.h-6 { width: 1.5rem; height: 1.5rem; }
+
+        /* Visibility Utilities */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .inline-flex { display: inline-flex; }
+        .grid { display: grid; }
+        .block { display: block; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .sticky { position: sticky; }
+        .fixed { position: fixed; }
+        .inset-0 { inset: 0; }
+        .top-0 { top: 0; }
+        .z-30 { z-index: 30; }
+        .z-50 { z-index: 50; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .items-end { align-items: flex-end; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-nowrap { flex-wrap: nowrap; }
+        .shrink-0 { flex-shrink: 0; }
+        .min-w-0 { min-width: 0; }
+        .w-full { width: 100%; }
+        .truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .overflow-x-auto { overflow-x: auto; }
+        .overflow-hidden { overflow: hidden; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+
+        /* Sticky Header Fallback */
+        header {
+            background-color: rgba(11, 15, 23, 0.96);
+            border-bottom: 1px solid #253147;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        html:not(.dark) header {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-bottom-color: #e2e8f0;
+        }
+        header > div, main, footer {
+            max-width: 80rem;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+        }
+        header > div {
+            padding-top: 0.625rem;
+            padding-bottom: 0.625rem;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        html:not(.dark) header h1 {
+            color: #0f172a;
+        }
+        header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+        .w-9.h-9, .w-10.h-10 {
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 0.75rem;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #38bdf8;
+        }
+
+        /* Buttons & Inputs Fallback */
+        button {
+            font: inherit;
+            cursor: pointer;
+            background-color: #131a26;
+            color: #e2e8f0;
+            border: 1px solid #253147;
+            border-radius: 0.75rem;
+            padding: 0.4rem 0.75rem;
+            min-height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        html:not(.dark) button {
+            background-color: #ffffff;
+            color: #1e293b;
+            border-color: #cbd5e1;
+        }
+        button[data-category].bg-sky-600,
+        button[data-category].dark\:bg-sky-500 {
+            background-color: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+        }
+        button[data-license].bg-emerald-600,
+        button[data-license].dark\:bg-emerald-500 {
+            background-color: #059669;
+            border-color: #059669;
+            color: #ffffff;
+        }
+        #viewCardsBtn.shadow-sm, #viewTableBtn.shadow-sm {
+            background-color: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+        #installStatusBtn {
+            background-color: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.4);
+            color: #7dd3fc;
+        }
+        #searchInput {
+            width: 100%;
+            min-height: 44px;
+            padding: 0.5rem 2.75rem 0.5rem 2.5rem;
+            font-size: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #253147;
+            background-color: #131a26;
+            color: #f8fafc;
+            outline: none;
+        }
+        html:not(.dark) #searchInput {
+            background-color: #ffffff;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+        #clearSearchBtn {
+            right: 0.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            min-width: 40px;
+            min-height: 40px;
+            padding: 0;
+        }
+        .relative > svg {
+            left: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        #networkStatusBadge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+            font-size: 0.72rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            white-space: nowrap;
+        }
+        #networkStatusDot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 9999px;
+            background-color: #10b981;
+            display: inline-block;
+        }
+        #networkStatusDot.bg-amber-500 {
+            background-color: #f59e0b;
+        }
+        .hidden.dark\:block { display: inline-block !important; }
+        .block.dark\:hidden { display: none !important; }
+        html:not(.dark) .hidden.dark\:block { display: none !important; }
+        html:not(.dark) .block.dark\:hidden { display: inline-block !important; }
+
+        /* Main Sections, Cards, Table & Badges Fallback */
+        main {
+            padding-top: 1rem;
+            padding-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        #callingStrip {
+            border-radius: 1rem;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            background: rgba(120, 53, 15, 0.18);
+            padding: 0.75rem;
+        }
+        #callingStrip h2 {
+            margin: 0;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #fcd34d;
+        }
+        #callingStrip > div:last-child {
+            display: flex;
+            gap: 0.625rem;
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+        }
+        #callingStrip > div:last-child > div {
+            min-width: 148px;
+            background: #131a26;
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            border-radius: 0.75rem;
+            padding: 0.65rem;
+            flex-shrink: 0;
+        }
+        #cardsContainer {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+        }
+        @media (min-width: 1024px) {
+            #cardsContainer {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        #cardsContainer article {
+            background-color: #131a26;
+            border: 1px solid #253147;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        html:not(.dark) #cardsContainer article {
+            background-color: #ffffff;
+            border-color: #e2e8f0;
+        }
+        #cardsContainer article > div:first-child {
+            padding: 0.9rem;
+        }
+        #cardsContainer h3 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        html:not(.dark) #cardsContainer h3 {
+            color: #0f172a;
+        }
+        #cardsContainer article p {
+            margin: 0.35rem 0 0;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+        }
+        html:not(.dark) #cardsContainer article p {
+            color: #475569;
+        }
+        #cardsContainer button[data-toggle] {
+            width: 100%;
+            margin-top: 0.75rem;
+            justify-content: space-between;
+            border: none;
+            border-top: 1px solid #253147;
+            border-radius: 0.5rem;
+            background: transparent;
+            color: #38bdf8;
+        }
+        #tableContainer {
+            background: #131a26;
+            border: 1px solid #253147;
+            border-radius: 1rem;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th, td {
+            padding: 0.7rem 0.85rem;
+            text-align: left;
+            border-bottom: 1px solid #253147;
+        }
+        th {
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Spectrum Bar & Legend Fallback */
+        .bg-sky-500 { background-color: #0ea5e9; }
+        .bg-emerald-500 { background-color: #10b981; }
+        .bg-violet-500 { background-color: #8b5cf6; }
+        .bg-amber-500 { background-color: #f59e0b; }
+        .h-3 { height: 0.75rem; }
+        .h-3\.5 { height: 0.875rem; }
+        .w-3 { width: 0.75rem; }
+        .rounded-full { border-radius: 9999px; }
+        .rounded-sm { border-radius: 0.125rem; }
+        .font-mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        /* Modal Fallback */
+        #pwaModal {
+            background: rgba(2, 6, 23, 0.75);
+            backdrop-filter: blur(4px);
+        }
+        #pwaModal > div {
+            width: 100%;
+            max-width: 32rem;
+            background: #131a26;
+            border: 1px solid #253147;
+            border-radius: 1.25rem 1.25rem 0 0;
+            color: #e2e8f0;
+            overflow: hidden;
+        }
+        @media (min-width: 640px) {
+            #pwaModal > div {
+                border-radius: 1rem;
+            }
+        }
+        footer {
+            padding-top: 1.5rem;
+            padding-bottom: 1.5rem;
+            margin-top: 1.5rem;
+            border-top: 1px solid #253147;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-shack-bg dark:text-slate-100 min-h-screen font-sans transition-colors duration-200 safe-body">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-shack-bg/92 border-b border-slate-200 dark:border-shack-border safe-header">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-500/15 dark:bg-sky-400/15 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="text-base sm:text-2xl font-bold tracking-tight flex items-center gap-1.5 truncate">
+                                <span class="truncate">US Ham Band Plans</span>
+                                <span class="text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 shrink-0">2026</span>
+                            </h1>
+                            <p class="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 truncate">FCC Part 97 &amp; ARRL • Feb 13, 2026 60m update</p>
+                        </div>
+                    </div>
+
+                    <button id="themeToggleMobile" type="button" aria-label="Toggle dark/light theme" class="sm:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-shack-border bg-white dark:bg-shack-card text-slate-600 dark:text-slate-300 shrink-0">
+                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+                    <span id="networkStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 min-h-[44px] sm:min-h-[38px] rounded-xl text-[11px] sm:text-xs font-mono font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 shrink-0" aria-live="polite">
+                        <span id="networkStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span id="networkStatusText">Online</span>
+                    </span>
+
+                    <button id="installStatusBtn" type="button" class="inline-flex items-center gap-1.5 px-3 min-h-[44px] sm:min-h-[38px] text-xs sm:text-sm font-medium rounded-xl border border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 transition-colors shrink-0">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span id="installBtnLabel">Install</span>
+                    </button>
+
+                    <button id="toggleCallingBtn" type="button" class="inline-flex items-center gap-1.5 px-3 min-h-[44px] sm:min-h-[38px] text-xs sm:text-sm font-medium rounded-xl border border-slate-200 dark:border-shack-border bg-white dark:bg-shack-card hover:bg-slate-100 dark:hover:bg-shack-cardHover transition-colors shrink-0">
+                        <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span>Calling</span>
+                    </button>
+
+                    <div class="inline-flex rounded-xl border border-slate-200 dark:border-shack-border bg-slate-100 dark:bg-shack-card p-0.5 ml-auto sm:ml-0 shrink-0" role="group" aria-label="View mode">
+                        <button id="viewCardsBtn" type="button" class="px-3 min-h-[40px] sm:min-h-[34px] rounded-lg text-xs font-medium transition-colors bg-white dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 shadow-sm">
+                            Cards
+                        </button>
+                        <button id="viewTableBtn" type="button" class="px-3 min-h-[40px] sm:min-h-[34px] rounded-lg text-xs font-medium transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+                            Table
+                        </button>
+                    </div>
+
+                    <button id="themeToggle" type="button" aria-label="Toggle dark/light theme" class="hidden sm:flex min-w-[38px] min-h-[38px] items-center justify-center rounded-xl border border-slate-200 dark:border-shack-border bg-white dark:bg-shack-card hover:bg-slate-100 dark:hover:bg-shack-cardHover text-slate-600 dark:text-slate-300 transition-colors shrink-0">
+                        <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-2.5 sm:mt-4 space-y-2">
+                <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input id="searchInput" type="search" inputmode="search" placeholder="Search band, freq (146.520), mode, usage..." class="w-full min-h-[44px] pl-10 pr-11 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-shack-border bg-white dark:bg-shack-card text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition-all">
+                    <button id="clearSearchBtn" type="button" class="hidden absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Clear search">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-0.5 shrink-0">Band:</span>
+                        <div id="categoryFilters" class="flex items-center gap-1.5 flex-nowrap shrink-0"></div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-0.5 shrink-0">License:</span>
+                        <div id="licenseFilters" class="flex items-center gap-1.5 flex-nowrap shrink-0"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+
+        <!-- Key Calling Frequencies Reference Strip -->
+        <section id="callingStrip" class="rounded-2xl border border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/20 p-3 sm:p-4 transition-all">
+            <div class="flex items-center justify-between mb-2.5">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <h2 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">Key Calling Frequencies</h2>
+                </div>
+                <span class="text-[10px] sm:text-[11px] text-amber-700/80 dark:text-amber-400/80">Swipe → on mobile</span>
+            </div>
+            <div class="flex sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1">
+                <div class="min-w-[148px] sm:min-w-0 snap-start rounded-xl bg-white/85 dark:bg-shack-card border border-amber-200/70 dark:border-amber-500/20 p-3 shrink-0 sm:shrink">
+                    <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">6m SSB/CW</div>
+                    <div class="font-mono font-bold text-sm text-amber-700 dark:text-amber-400 mt-0.5">50.125 MHz</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400">USB Calling</div>
+                </div>
+                <div class="min-w-[148px] sm:min-w-0 snap-start rounded-xl bg-white/85 dark:bg-shack-card border border-amber-200/70 dark:border-amber-500/20 p-3 shrink-0 sm:shrink">
+                    <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">2m FM Simplex</div>
+                    <div class="font-mono font-bold text-sm text-amber-700 dark:text-amber-400 mt-0.5">146.520 MHz</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400">National Calling</div>
+                </div>
+                <div class="min-w-[148px] sm:min-w-0 snap-start rounded-xl bg-white/85 dark:bg-shack-card border border-amber-200/70 dark:border-amber-500/20 p-3 shrink-0 sm:shrink">
+                    <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">2m SSB/CW</div>
+                    <div class="font-mono font-bold text-sm text-amber-700 dark:text-amber-400 mt-0.5">144.200 MHz</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400">USB Weak-Signal</div>
+                </div>
+                <div class="min-w-[148px] sm:min-w-0 snap-start rounded-xl bg-white/85 dark:bg-shack-card border border-amber-200/70 dark:border-amber-500/20 p-3 shrink-0 sm:shrink">
+                    <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">1.25m FM/SSB</div>
+                    <div class="font-mono font-bold text-sm text-amber-700 dark:text-amber-400 mt-0.5">223.500 MHz</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400">222.100 SSB/CW</div>
+                </div>
+                <div class="min-w-[148px] sm:min-w-0 snap-start rounded-xl bg-white/85 dark:bg-shack-card border border-amber-200/70 dark:border-amber-500/20 p-3 shrink-0 sm:shrink">
+                    <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">70cm FM Simplex</div>
+                    <div class="font-mono font-bold text-sm text-amber-700 dark:text-amber-400 mt-0.5">446.000 MHz</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400">432.100 SSB/CW</div>
+                </div>
+                <div class="min-w-[148px] sm:min-w-0 snap-start rounded-xl bg-white/85 dark:bg-shack-card border border-amber-200/70 dark:border-amber-500/20 p-3 shrink-0 sm:shrink">
+                    <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">23cm FM Simplex</div>
+                    <div class="font-mono font-bold text-sm text-amber-700 dark:text-amber-400 mt-0.5">1294.500 MHz</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400">1296.100 SSB/CW</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Legend & Status Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-600 dark:text-slate-400">
+            <div class="flex items-center gap-3 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5">
+                <span class="font-semibold text-slate-700 dark:text-slate-300 shrink-0">Legend:</span>
+                <span class="inline-flex items-center gap-1.5 shrink-0">
+                    <span class="w-3 h-3 rounded-sm bg-sky-500"></span> CW / Data
+                </span>
+                <span class="inline-flex items-center gap-1.5 shrink-0">
+                    <span class="w-3 h-3 rounded-sm bg-emerald-500"></span> Phone / SSB
+                </span>
+                <span class="inline-flex items-center gap-1.5 shrink-0">
+                    <span class="w-3 h-3 rounded-sm bg-violet-500"></span> Mixed / FM / Sat
+                </span>
+                <span class="inline-flex items-center gap-1.5 shrink-0">
+                    <span class="w-3 h-3 rounded-sm bg-amber-500"></span> WRC-15 / Special
+                </span>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+                <span id="resultsCount" class="font-mono font-medium">Showing 18 bands</span>
+                <div class="flex items-center gap-3">
+                    <button id="expandAllBtn" type="button" class="text-sky-600 dark:text-sky-400 hover:underline font-medium min-h-[36px] flex items-center">Expand all</button>
+                    <button id="collapseAllBtn" type="button" class="text-sky-600 dark:text-sky-400 hover:underline font-medium min-h-[36px] flex items-center">Collapse all</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Band Cards Container -->
+        <section id="cardsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4"></section>
+
+        <!-- Compact Table Container -->
+        <section id="tableContainer" class="hidden overflow-x-auto no-scrollbar rounded-2xl border border-slate-200 dark:border-shack-border bg-white dark:bg-shack-card shadow-sm">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-slate-200 dark:border-shack-border bg-slate-50 dark:bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <th class="py-3 px-3 sm:px-4 font-semibold sticky left-0 z-10 bg-slate-50 dark:bg-slate-900/95 border-r border-slate-200/70 dark:border-shack-border">Band</th>
+                        <th class="py-3 px-3 sm:px-4 font-semibold whitespace-nowrap">Frequency Range</th>
+                        <th class="py-3 px-3 sm:px-4 font-semibold whitespace-nowrap">Category</th>
+                        <th class="py-3 px-3 sm:px-4 font-semibold whitespace-nowrap">Licenses</th>
+                        <th class="py-3 px-3 sm:px-4 font-semibold min-w-[140px]">Allocation Bar</th>
+                        <th class="py-3 px-3 sm:px-4 font-semibold min-w-[220px]">Key Modes / Notes</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="divide-y divide-slate-200 dark:divide-shack-border"></tbody>
+            </table>
+        </section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-shack-border">
+            <p class="text-base font-semibold text-slate-700 dark:text-slate-200">No bands match your filters</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try adjusting your search term, band category, or license class.</p>
+            <button id="resetFiltersBtn" type="button" class="mt-4 inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium transition-colors">
+                Reset filters
+            </button>
+        </div>
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 mt-6 sm:mt-8 border-t border-slate-200 dark:border-shack-border text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row justify-between gap-2">
+        <p>US Amateur Radio Band Plans • Always verify current FCC Part 97 rules before transmitting.</p>
+        <p>Badge key: <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">T</span> Technician • <span class="font-mono font-semibold text-sky-600 dark:text-sky-400">G</span> General • <span class="font-mono font-semibold text-violet-600 dark:text-violet-400">A</span> Advanced • <span class="font-mono font-semibold text-amber-600 dark:text-amber-400">E</span> Extra</p>
+    </footer>
+
+    <!-- Install / Offline Status Modal -->
+    <div id="pwaModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
+        <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border-t sm:border border-slate-200 dark:border-shack-border bg-white dark:bg-shack-card shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+            <div class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+                <span class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+            </div>
+            <div class="flex items-center justify-between px-5 py-3.5 sm:py-4 border-b border-slate-200 dark:border-shack-border shrink-0">
+                <div>
+                    <h2 id="pwaModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Install &amp; Offline Status</h2>
+                    <p id="pwaCacheStatus" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Checking service worker &amp; cache...</p>
+                </div>
+                <button id="closePwaModalBtn" type="button" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-sm overflow-y-auto safe-sheet">
+                <div id="pwaPromptBox" class="hidden rounded-xl border border-sky-500/30 bg-sky-500/10 p-4">
+                    <p class="font-semibold text-sky-800 dark:text-sky-200">Ready to install as an app</p>
+                    <p class="text-xs text-sky-700 dark:text-sky-300 mt-1">Your browser supports direct app installation for quick offline shack access.</p>
+                    <button id="triggerInstallBtn" type="button" class="mt-3 w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors">
+                        Install Ham Band Plans
+                    </button>
+                </div>
+
+                <div class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+                    <div class="rounded-xl bg-orange-500/10 border border-orange-500/30 p-3.5 text-orange-900 dark:text-orange-200">
+                        <p class="font-semibold">Firefox for Android</p>
+                        <p class="mt-1">In Firefox mobile, tap <span class="font-mono font-bold">⋮</span> → <span class="font-semibold">Install</span> or <span class="font-semibold">Add to Home screen</span>.</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-shack-border p-3.5">
+                        <p class="font-semibold text-slate-800 dark:text-slate-100">Android (Chrome / Edge)</p>
+                        <p class="mt-1">Tap <span class="font-mono">⋮</span> (menu) → <span class="font-semibold">Install app</span> or <span class="font-semibold">Add to Home screen</span>.</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-shack-border p-3.5">
+                        <p class="font-semibold text-slate-800 dark:text-slate-100">iPhone / iPad (Safari)</p>
+                        <p class="mt-1">Tap <span class="font-semibold">Share</span> (square with arrow) → scroll down → <span class="font-semibold">Add to Home Screen</span>.</p>
+                    </div>
+                    <div id="fileProtocolNotice" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-amber-800 dark:text-amber-200">
+                        <p class="font-semibold">Opened via file://</p>
+                        <p class="mt-1">Service workers require <span class="font-mono">https://</span> or <span class="font-mono">localhost</span>. The band plan data still works offline here, and hosting this file over HTTPS with <span class="font-mono">sw.js</span> unlocks full offline caching.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BAND_DATA = [
+            {
+                id: '2200m', name: '2200m', range: '135.7 – 137.8 kHz', category: 'LF/MF', subCategory: 'LF',
+                licenses: ['E', 'A', 'G'], power: '1 W EIRP max',
+                summary: 'UTC registration required prior to operating. Experimental, CW, and slow-speed digital modes.',
+                badgeNote: 'UTC Reg. Req.',
+                segments: [{ label: 'CW / Digital', width: 100, type: 'cw' }],
+                subBands: [{ freq: '135.7 – 137.8 kHz', mode: 'CW / Data / Digital', usage: '1 W EIRP max. Must notify UTC (Utilities Technology Council) before operating.', licenses: ['E', 'A', 'G'] }]
+            },
+            {
+                id: '630m', name: '630m', range: '472 – 479 kHz', category: 'LF/MF', subCategory: 'MF',
+                licenses: ['E', 'A', 'G'], power: '5 W EIRP max',
+                summary: 'UTC registration required. CW, WSPR, FST4, and narrow digital modes.',
+                badgeNote: 'UTC Reg. Req.',
+                segments: [{ label: 'CW / Digital', width: 100, type: 'cw' }],
+                subBands: [{ freq: '472 – 479 kHz', mode: 'CW / Data / Digital', usage: '5 W EIRP max (1 W EIRP near Russia). Must notify UTC before operating.', licenses: ['E', 'A', 'G'] }]
+            },
+            {
+                id: '160m', name: '160m', range: '1.800 – 2.000 MHz', category: 'HF', subCategory: 'HF',
+                licenses: ['E', 'A', 'G'], power: '1500 W PEP',
+                summary: 'Top Band. Nighttime regional DXing; CW, Digital (FT8/JS8), and SSB Phone.',
+                segments: [{ label: 'CW / Digital', width: 22, type: 'cw' }, { label: 'SSB / Phone / Image', width: 78, type: 'phone' }],
+                subBands: [
+                    { freq: '1.800 – 1.843 MHz', mode: 'CW / RTTY / Data', usage: 'CW DX window 1.830–1.840 MHz; FT8 ~1.840 MHz.', licenses: ['E', 'A', 'G'] },
+                    { freq: '1.843 – 2.000 MHz', mode: 'CW / Phone / Image', usage: 'Primary SSB voice activity; AM activity near 1.880–1.900 MHz.', licenses: ['E', 'A', 'G'] }
+                ]
+            },
+            {
+                id: '80m', name: '80m', range: '3.500 – 4.000 MHz', category: 'HF', subCategory: 'HF',
+                licenses: ['T', 'G', 'A', 'E'], power: '1500 W (T/N: 200 W)',
+                summary: 'Workhorse nighttime band. E/A/G full privileges; T/N CW only 3.525–3.600 MHz (200 W PEP).',
+                segments: [{ label: 'CW / Data', width: 20, type: 'cw' }, { label: 'Phone / Image', width: 80, type: 'phone' }],
+                subBands: [
+                    { freq: '3.500 – 3.525 MHz', mode: 'CW Only', usage: 'Extra Class CW DX.', licenses: ['E'] },
+                    { freq: '3.525 – 3.600 MHz', mode: 'CW / RTTY / Data', usage: 'T/N CW only (200 W PEP max). Digital & FT8 (3.573 MHz).', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '3.600 – 3.700 MHz', mode: 'Phone / Image', usage: 'Extra Class SSB voice segment.', licenses: ['E'] },
+                    { freq: '3.700 – 3.800 MHz', mode: 'Phone / Image', usage: 'Advanced & Extra Class SSB voice.', licenses: ['A', 'E'] },
+                    { freq: '3.800 – 4.000 MHz', mode: 'Phone / Image', usage: 'General, Advanced & Extra SSB/AM phone.', licenses: ['G', 'A', 'E'] }
+                ]
+            },
+            {
+                id: '60m', name: '60m', range: '5.3 MHz (5.3305 – 5.4035)', category: 'HF', subCategory: 'HF',
+                licenses: ['E', 'A', 'G'], power: '100 W / 9.15 W ERP',
+                summary: 'Channelized (5330.5, 5346.5, 5371.5, 5403.5 kHz) + NEW 2026 WRC-15 contiguous band 5351.5–5366.5 kHz (9.15 W ERP max).',
+                isUpdated: true, badgeNote: 'WRC-15 Feb 13, 2026',
+                segments: [{ label: 'Ch. 1–2', width: 28, type: 'mixed' }, { label: 'WRC-15 Band (9.15W)', width: 44, type: 'special' }, { label: 'Ch. 4–5', width: 28, type: 'mixed' }],
+                subBands: [
+                    { freq: '5330.5 & 5346.5 kHz', mode: 'USB / CW / Data', usage: 'Legacy channelized frequencies (2.8 kHz max BW, 100 W ERP max). Center freq shown.', licenses: ['E', 'A', 'G'] },
+                    { freq: '5351.5 – 5366.5 kHz', mode: 'CW / Data / USB', usage: 'NEW WRC-15 contiguous band (effective Feb 13, 2026). 9.15 W ERP max.', licenses: ['E', 'A', 'G'], highlight: true },
+                    { freq: '5371.5 & 5403.5 kHz', mode: 'USB / CW / Data', usage: 'Legacy channelized frequencies (2.8 kHz max BW, 100 W ERP max).', licenses: ['E', 'A', 'G'] }
+                ]
+            },
+            {
+                id: '40m', name: '40m', range: '7.000 – 7.300 MHz', category: 'HF', subCategory: 'HF',
+                licenses: ['T', 'G', 'A', 'E'], power: '1500 W (T/N: 200 W)',
+                summary: 'Day/night all-around HF band. T/N CW 7.025–7.125 MHz (200 W PEP).',
+                segments: [{ label: 'CW / Data', width: 42, type: 'cw' }, { label: 'Phone / Image', width: 58, type: 'phone' }],
+                subBands: [
+                    { freq: '7.000 – 7.025 MHz', mode: 'CW Only', usage: 'Extra Class CW DX.', licenses: ['E'] },
+                    { freq: '7.025 – 7.125 MHz', mode: 'CW / RTTY / Data', usage: 'T/N CW only (200 W PEP). FT8 (7.074 MHz), JS8, PSK31.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '7.125 – 7.175 MHz', mode: 'Phone / Image', usage: 'Advanced & Extra Class SSB voice.', licenses: ['A', 'E'] },
+                    { freq: '7.175 – 7.300 MHz', mode: 'Phone / Image', usage: 'General, Advanced & Extra SSB/AM voice.', licenses: ['G', 'A', 'E'] }
+                ]
+            },
+            {
+                id: '30m', name: '30m', range: '10.100 – 10.150 MHz', category: 'HF', subCategory: 'HF',
+                licenses: ['E', 'A', 'G'], power: '200 W PEP max',
+                summary: 'WARC band. CW and Data only (no voice/phone). 200 W PEP max.',
+                segments: [{ label: 'CW / Data Only (No Phone)', width: 100, type: 'cw' }],
+                subBands: [
+                    { freq: '10.100 – 10.130 MHz', mode: 'CW Only', usage: '200 W PEP max. No phone permitted on 30m.', licenses: ['E', 'A', 'G'] },
+                    { freq: '10.130 – 10.150 MHz', mode: 'RTTY / Data / CW', usage: 'FT8 (10.136 MHz), WSPR, Pactor, Winlink. 200 W PEP max.', licenses: ['E', 'A', 'G'] }
+                ]
+            },
+            {
+                id: '20m', name: '20m', range: '14.000 – 14.350 MHz', category: 'HF', subCategory: 'HF',
+                licenses: ['E', 'A', 'G'], power: '1500 W PEP',
+                summary: 'Premier worldwide daytime DX band. CW, Digital, Phone, and Image.',
+                segments: [{ label: 'CW / Digital', width: 43, type: 'cw' }, { label: 'Phone / Image', width: 57, type: 'phone' }],
+                subBands: [
+                    { freq: '14.000 – 14.025 MHz', mode: 'CW Only', usage: 'Extra Class CW DX.', licenses: ['E'] },
+                    { freq: '14.025 – 14.150 MHz', mode: 'CW / RTTY / Data', usage: 'FT8 (14.074 MHz), PSK31, RTTY, Pactor, WSPR.', licenses: ['E', 'A', 'G'] },
+                    { freq: '14.150 – 14.175 MHz', mode: 'Phone / Image', usage: 'Extra Class SSB voice.', licenses: ['E'] },
+                    { freq: '14.175 – 14.225 MHz', mode: 'Phone / Image', usage: 'Advanced & Extra Class SSB voice.', licenses: ['A', 'E'] },
+                    { freq: '14.225 – 14.350 MHz', mode: 'Phone / Image', usage: 'General, Advanced & Extra SSB voice & SSTV (14.230 MHz).', licenses: ['G', 'A', 'E'] }
+                ]
+            },
+            {
+                id: '17m', name: '17m', range: '18.068 – 18.168 MHz', category: 'HF', subCategory: 'HF',
+                licenses: ['E', 'A', 'G'], power: '1500 W PEP',
+                summary: 'WARC band (no contesting). Excellent daytime DX; CW, Digital, and Phone.',
+                segments: [{ label: 'CW / Digital', width: 42, type: 'cw' }, { label: 'Phone / Image', width: 58, type: 'phone' }],
+                subBands: [
+                    { freq: '18.068 – 18.110 MHz', mode: 'CW / RTTY / Data', usage: 'FT8 (18.100 MHz), CW & digital modes.', licenses: ['E', 'A', 'G'] },
+                    { freq: '18.110 – 18.168 MHz', mode: 'Phone / Image', usage: 'USB voice, ragchewing, and DX.', licenses: ['E', 'A', 'G'] }
+                ]
+            },
+            {
+                id: '15m', name: '15m', range: '21.000 – 21.450 MHz', category: 'HF', subCategory: 'HF',
+                licenses: ['T', 'G', 'A', 'E'], power: '1500 W (T/N: 200 W)',
+                summary: 'Strong daytime DX band during solar highs. T/N CW 21.025–21.200 MHz (200 W PEP).',
+                segments: [{ label: 'CW / Data', width: 44, type: 'cw' }, { label: 'Phone / Image', width: 56, type: 'phone' }],
+                subBands: [
+                    { freq: '21.000 – 21.025 MHz', mode: 'CW Only', usage: 'Extra Class CW DX.', licenses: ['E'] },
+                    { freq: '21.025 – 21.200 MHz', mode: 'CW / RTTY / Data', usage: 'T/N CW only (200 W PEP). FT8 (21.074 MHz), digital.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '21.200 – 21.225 MHz', mode: 'Phone / Image', usage: 'Extra Class SSB voice.', licenses: ['E'] },
+                    { freq: '21.225 – 21.275 MHz', mode: 'Phone / Image', usage: 'Advanced & Extra Class SSB voice.', licenses: ['A', 'E'] },
+                    { freq: '21.275 – 21.450 MHz', mode: 'Phone / Image', usage: 'General, Advanced & Extra SSB voice.', licenses: ['G', 'A', 'E'] }
+                ]
+            },
+            {
+                id: '12m', name: '12m', range: '24.890 – 24.990 MHz', category: 'HF', subCategory: 'HF',
+                licenses: ['E', 'A', 'G'], power: '1500 W PEP',
+                summary: 'WARC band (no contesting). Solar-dependent daytime DX.',
+                segments: [{ label: 'CW / Digital', width: 40, type: 'cw' }, { label: 'Phone / Image', width: 60, type: 'phone' }],
+                subBands: [
+                    { freq: '24.890 – 24.930 MHz', mode: 'CW / RTTY / Data', usage: 'FT8 (24.915 MHz), CW & digital.', licenses: ['E', 'A', 'G'] },
+                    { freq: '24.930 – 24.990 MHz', mode: 'Phone / Image', usage: 'USB voice and DX.', licenses: ['E', 'A', 'G'] }
+                ]
+            },
+            {
+                id: '10m', name: '10m', range: '28.000 – 29.700 MHz', category: 'HF', subCategory: 'HF',
+                licenses: ['T', 'G', 'A', 'E'], power: '1500 W (T/N: 200 W)',
+                summary: 'Technician SSB voice privileges (28.300–28.500 MHz, 200 W PEP) + CW/Data (28.000–28.300 MHz).',
+                segments: [{ label: 'CW / Data', width: 18, type: 'cw' }, { label: 'SSB Phone', width: 41, type: 'phone' }, { label: 'FM / Sat / Repeaters', width: 41, type: 'mixed' }],
+                subBands: [
+                    { freq: '28.000 – 28.300 MHz', mode: 'CW / RTTY / Data', usage: 'T/N allowed (200 W PEP). FT8 (28.074 MHz), beacons (28.200–28.300).', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '28.300 – 28.500 MHz', mode: 'SSB Phone', usage: 'T/N allowed (200 W PEP). Popular Tech HF voice segment.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '28.500 – 29.000 MHz', mode: 'Phone / Image', usage: 'General, Advanced & Extra SSB voice.', licenses: ['G', 'A', 'E'] },
+                    { freq: '29.000 – 29.700 MHz', mode: 'AM / FM / Sat / Rpt', usage: 'AM, satellite downlinks (29.3–29.51), FM simplex (29.600) & repeaters.', licenses: ['G', 'A', 'E'] }
+                ]
+            },
+            {
+                id: '6m', name: '6m', range: '50 – 54 MHz', category: 'VHF', subCategory: 'VHF',
+                licenses: ['T', 'G', 'A', 'E'], power: '1500 W PEP',
+                summary: 'The "Magic Band". Sporadic-E openings, weak-signal CW/SSB, FM, and repeaters.',
+                segments: [{ label: 'CW', width: 5, type: 'cw' }, { label: 'Weak-Sig SSB / Dig', width: 15, type: 'phone' }, { label: 'FM / Repeaters / Mixed', width: 80, type: 'mixed' }],
+                subBands: [
+                    { freq: '50.000 – 50.100 MHz', mode: 'CW Only', usage: 'Weak-signal CW & propagation beacons (50.060–50.080).', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '50.100 – 50.300 MHz', mode: 'SSB / CW', usage: 'Weak-signal SSB calling 50.125 MHz (USB).', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '50.300 – 51.000 MHz', mode: 'All Modes / Digital', usage: 'FT8 (50.313 MHz), digital, and experimental.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '51.000 – 54.000 MHz', mode: 'FM / Repeaters', usage: '52.525 MHz National FM simplex calling; repeaters 51–54 MHz.', licenses: ['T', 'G', 'A', 'E'] }
+                ]
+            },
+            {
+                id: '2m', name: '2m', range: '144 – 148 MHz', category: 'VHF', subCategory: 'VHF',
+                licenses: ['T', 'G', 'A', 'E'], power: '1500 W PEP',
+                summary: 'Most popular VHF band. 146.520 MHz National FM Simplex Calling, APRS, Satellites, and Repeaters.',
+                segments: [{ label: 'CW', width: 5, type: 'cw' }, { label: 'SSB / Sat / Dig', width: 20, type: 'phone' }, { label: 'FM Simplex & Repeaters', width: 75, type: 'mixed' }],
+                subBands: [
+                    { freq: '144.000 – 144.100 MHz', mode: 'CW Only', usage: 'EME (Moonbounce) & weak-signal CW.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '144.100 – 144.300 MHz', mode: 'CW / SSB / Dig', usage: 'Weak-signal SSB calling 144.200 MHz; FT8 (144.174 MHz).', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '144.390 MHz', mode: 'APRS', usage: 'North American APRS packet radio frequency.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '145.800 – 146.000 MHz', mode: 'Satellites', usage: 'Amateur satellite & ISS subband.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '146.520 MHz', mode: 'FM Simplex', usage: 'National 2m FM Simplex Calling Frequency.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '144.51 – 147.99 MHz', mode: 'FM Repeaters', usage: 'Coordinated repeater inputs/outputs (±600 kHz offset).', licenses: ['T', 'G', 'A', 'E'] }
+                ]
+            },
+            {
+                id: '1.25m', name: '1.25m', range: '222 – 225 MHz', category: 'VHF', subCategory: 'VHF',
+                licenses: ['T', 'G', 'A', 'E'], power: '1500 W PEP',
+                summary: 'Quieter VHF band with clean local coverage. 222.1 calling, 223.500 FM simplex, repeaters.',
+                segments: [{ label: 'Weak-Sig', width: 10, type: 'cw' }, { label: 'Repeater In', width: 38, type: 'mixed' }, { label: 'FM Simplex', width: 14, type: 'phone' }, { label: 'Repeater Out', width: 38, type: 'mixed' }],
+                subBands: [
+                    { freq: '222.00 – 222.25 MHz', mode: 'CW / SSB', usage: 'Weak-signal modes; 222.100 MHz CW/SSB calling.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '222.25 – 223.38 MHz', mode: 'Repeater Inputs', usage: 'FM repeater inputs (-1.6 MHz split).', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '223.40 – 223.52 MHz', mode: 'FM Simplex', usage: '223.500 MHz National FM Simplex Calling.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '223.85 – 224.98 MHz', mode: 'Repeater Outputs', usage: 'FM repeater outputs.', licenses: ['T', 'G', 'A', 'E'] }
+                ]
+            },
+            {
+                id: '70cm', name: '70cm', range: '420 – 450 MHz', category: 'UHF', subCategory: 'UHF',
+                licenses: ['T', 'G', 'A', 'E'], power: '1500 W PEP',
+                summary: 'Versatile UHF band. 432.1 calling, 435–438 satellite, 446.00 MHz FM simplex, ATV & repeaters.',
+                segments: [{ label: 'ATV / Exp', width: 35, type: 'mixed' }, { label: 'Weak-Sig / Sat', width: 25, type: 'cw' }, { label: 'FM / Repeaters', width: 40, type: 'phone' }],
+                subBands: [
+                    { freq: '420.0 – 432.0 MHz', mode: 'ATV / Links', usage: 'Amateur Television (ATV), control & auxiliary links.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '432.0 – 432.4 MHz', mode: 'CW / SSB', usage: 'EME & weak-signal; 432.100 MHz CW/SSB calling.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '435.0 – 438.0 MHz', mode: 'Satellites', usage: 'Amateur satellite uplink/downlink segment.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '446.000 MHz', mode: 'FM Simplex', usage: 'National 70cm FM Simplex Calling Frequency.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '440.0 – 450.0 MHz', mode: 'FM Repeaters', usage: 'Coordinated repeaters (±5 MHz offset), DMR, D-STAR, Fusion.', licenses: ['T', 'G', 'A', 'E'] }
+                ]
+            },
+            {
+                id: '33cm', name: '33cm', range: '902 – 928 MHz', category: 'UHF', subCategory: 'UHF',
+                licenses: ['T', 'G', 'A', 'E'], power: '1500 W PEP',
+                summary: 'Shared with ISM devices. Repeater inputs/outputs (25 MHz split), weak-signal, broadband/ATV.',
+                segments: [{ label: 'Rpt In / Weak-Sig', width: 25, type: 'cw' }, { label: 'ATV / Broadband / ISM', width: 50, type: 'mixed' }, { label: 'Rpt Out / FM', width: 25, type: 'phone' }],
+                subBands: [
+                    { freq: '902.0 – 903.0 MHz', mode: 'CW / SSB', usage: 'Weak-signal modes; 903.100 MHz calling.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '902.0 – 903.0 MHz', mode: 'Repeater Inputs', usage: '25 MHz split repeater inputs (paired with 927–928 MHz).', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '906.0 – 927.0 MHz', mode: 'Broadband / ATV', usage: 'Mixed-mode, digital data, ATV, ISM shared spectrum.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '927.0 – 928.0 MHz', mode: 'Repeater Outputs', usage: 'FM repeaters & simplex (927.500 MHz calling).', licenses: ['T', 'G', 'A', 'E'] }
+                ]
+            },
+            {
+                id: '23cm', name: '23cm', range: '1240 – 1300 MHz', category: 'UHF', subCategory: 'UHF',
+                licenses: ['T', 'G', 'A', 'E'], power: '1500 W PEP',
+                summary: 'Microwave entry band. 1294.500 FM calling, 1296.100 CW/SSB calling, EME, ATV, and repeaters.',
+                segments: [{ label: 'ATV / Broadband', width: 50, type: 'mixed' }, { label: 'Sat / Repeater', width: 35, type: 'phone' }, { label: 'Weak-Sig / EME', width: 15, type: 'cw' }],
+                subBands: [
+                    { freq: '1240 – 1270 MHz', mode: 'ATV / Broadband', usage: 'Amateur TV, high-speed digital data, and repeater inputs.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '1270 – 1294 MHz', mode: 'Sat / Repeaters', usage: 'Satellite uplinks (1260–1270) & FM repeaters (20 MHz split).', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '1294.500 MHz', mode: 'FM Simplex', usage: 'National 23cm FM Simplex Calling Frequency.', licenses: ['T', 'G', 'A', 'E'] },
+                    { freq: '1296.0 – 1296.4 MHz', mode: 'CW / SSB / EME', usage: '1296.100 MHz CW/SSB calling; EME & weak-signal.', licenses: ['T', 'G', 'A', 'E'] }
+                ]
+            }
+        ];
+
+        const CATEGORIES = ['All', 'LF/MF', 'HF', 'VHF', 'UHF'];
+        const LICENSE_FILTERS = [
+            { id: 'All', label: 'All Classes' },
+            { id: 'T', label: 'Technician (T)' },
+            { id: 'G', label: 'General (G)' },
+            { id: 'E', label: 'Amateur Extra (E)' }
+        ];
+
+        let state = {
+            search: '',
+            category: 'All',
+            license: 'All',
+            view: 'cards',
+            expanded: new Set(['60m', '2m'])
+        };
+
+        function segmentColor(type) {
+            switch (type) {
+                case 'cw': return 'bg-sky-500';
+                case 'phone': return 'bg-emerald-500';
+                case 'mixed': return 'bg-violet-500';
+                case 'special': return 'bg-amber-500';
+                default: return 'bg-slate-400';
+            }
+        }
+
+        const LICENSE_RANK = { T: 1, G: 2, A: 3, E: 4 };
+
+        function isPermittedForLicense(licenses, selectedLicense) {
+            if (!selectedLicense || selectedLicense === 'All' || selectedLicense === 'E') return true;
+            const userRank = LICENSE_RANK[selectedLicense] || 4;
+            return (licenses || []).some(code => (LICENSE_RANK[code] || 99) <= userRank);
+        }
+
+        function getPermittedSubBands(band, selectedLicense) {
+            if (!selectedLicense || selectedLicense === 'All' || selectedLicense === 'E') return band.subBands;
+            return band.subBands.filter(sb => isPermittedForLicense(sb.licenses, selectedLicense));
+        }
+
+        function getFilteredSegments(band, selectedLicense) {
+            if (!selectedLicense || selectedLicense === 'All' || selectedLicense === 'E') {
+                return band.segments.map(seg => ({ ...seg, restricted: false }));
+            }
+            const total = band.subBands.length || 1;
+            const permitted = getPermittedSubBands(band, selectedLicense);
+            if (permitted.length === total) {
+                return band.segments.map(seg => ({ ...seg, restricted: false }));
+            }
+            const weight = 100 / total;
+            return band.subBands.map(sb => {
+                if (!isPermittedForLicense(sb.licenses, selectedLicense)) {
+                    return { label: 'Not Permitted', width: weight, type: 'restricted', restricted: true };
+                }
+                const modeLower = sb.mode.toLowerCase();
+                let type = 'mixed';
+                if (sb.highlight) type = 'special';
+                else if (modeLower.includes('cw') && !modeLower.includes('phone') && !modeLower.includes('ssb')) type = 'cw';
+                else if (modeLower.includes('phone') || modeLower.includes('ssb')) type = 'phone';
+                return { label: sb.mode, width: weight, type, restricted: false };
+            });
+        }
+
+        function licenseBadge(code) {
+            const styles = {
+                T: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+                G: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
+                A: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30',
+                E: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+            };
+            return `<span class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-[11px] font-mono font-bold rounded border ${styles[code] || ''}">${code}</span>`;
+        }
+
+        function getFilteredBands() {
+            const q = state.search.trim().toLowerCase();
+            return BAND_DATA.filter(band => {
+                if (state.category !== 'All' && band.category !== state.category) return false;
+                const permittedSubBands = getPermittedSubBands(band, state.license);
+                if (state.license !== 'All' && state.license !== 'E') {
+                    if (!isPermittedForLicense(band.licenses, state.license) || permittedSubBands.length === 0) return false;
+                }
+                if (q) {
+                    const haystack = [
+                        band.name, band.range, band.category, band.subCategory, band.summary, band.power, band.badgeNote || '',
+                        ...permittedSubBands.map(sb => `${sb.freq} ${sb.mode} ${sb.usage}`)
+                    ].join(' ').toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+                return true;
+            }).map(band => ({
+                ...band,
+                filteredSubBands: getPermittedSubBands(band, state.license),
+                filteredSegments: getFilteredSegments(band, state.license),
+                filteredLicenses: (state.license === 'All' || state.license === 'E')
+                    ? band.licenses
+                    : band.licenses.filter(code => (LICENSE_RANK[code] || 99) <= (LICENSE_RANK[state.license] || 4))
+            }));
+        }
+
+        function renderBar(segments, heightClass = 'h-3') {
+            return `
+                <div class="flex w-full ${heightClass} rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800 gap-px">
+                    ${segments.map(seg => seg.restricted
+                        ? `<div class="bg-restricted-hatch bg-slate-200/70 dark:bg-slate-800/70 transition-all" style="width: ${seg.width}%" title="Not permitted for selected license class"></div>`
+                        : `<div class="${segmentColor(seg.type)} transition-all" style="width: ${seg.width}%" title="${seg.label} (${Math.round(seg.width)}%)"></div>`
+                    ).join('')}
+                </div>
+            `;
+        }
+
+        function renderCards(bands) {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = bands.map(band => {
+                const isExpanded = state.expanded.has(band.id);
+                const subBands = band.filteredSubBands || band.subBands;
+                const segments = band.filteredSegments || band.segments;
+                const isFilteredView = state.license !== 'All' && state.license !== 'E' && subBands.length < band.subBands.length;
+                const visibleLabels = segments.filter(s => !s.restricted).map(seg => seg.label);
+                return `
+                    <article class="rounded-2xl border ${band.isUpdated ? 'border-amber-500/50 dark:border-amber-500/40' : 'border-slate-200 dark:border-shack-border'} bg-white dark:bg-shack-card shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col">
+                        <div class="p-3.5 sm:p-5">
+                            <div class="flex items-start justify-between gap-2.5">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                                        <h3 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">${band.name}</h3>
+                                        <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">${band.subCategory}</span>
+                                        ${band.badgeNote ? `<span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">${band.badgeNote}</span>` : ''}
+                                        ${isFilteredView ? `<span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">${subBands.length}/${band.subBands.length} segments</span>` : ''}
+                                    </div>
+                                    <div class="mt-1 font-mono text-xs sm:text-base font-semibold text-sky-700 dark:text-sky-400 break-words">${band.range}</div>
+                                </div>
+                                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                    <div class="flex items-center gap-1">${(band.filteredLicenses || band.licenses).map(licenseBadge).join('')}</div>
+                                    <span class="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 text-right">${band.power}</span>
+                                </div>
+                            </div>
+                            <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${band.summary}</p>
+                            <div class="mt-3.5">
+                                <div class="flex justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400 mb-1.5">
+                                    ${visibleLabels.map(lbl => `<span class="truncate">${lbl}</span>`).join('')}
+                                    ${isFilteredView ? `<span class="shrink-0 text-slate-400 italic">Restricted hidden</span>` : ''}
+                                </div>
+                                ${renderBar(segments, 'h-3.5 sm:h-3')}
+                            </div>
+                            <button type="button" data-toggle="${band.id}" class="mt-3.5 w-full min-h-[44px] px-3 -mx-3 flex items-center justify-between text-xs font-semibold text-sky-600 dark:text-sky-400 hover:bg-slate-50 dark:hover:bg-slate-800/40 rounded-xl border-t border-slate-100 dark:border-shack-border/80 transition-colors" style="width: calc(100% + 1.5rem);">
+                                <span>${isExpanded ? 'Hide' : 'Show'} sub-band breakdown (${subBands.length}${isFilteredView ? ` permitted for ${state.license}` : ''})</span>
+                                <svg class="w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </div>
+                        ${isExpanded ? `
+                            <div class="bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-shack-border divide-y divide-slate-200/70 dark:divide-shack-border/70">
+                                ${subBands.map(sb => `
+                                    <div class="px-3.5 sm:px-5 py-3 ${sb.highlight ? 'bg-amber-500/10 dark:bg-amber-500/10' : ''}">
+                                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                            <span class="font-mono text-xs font-bold text-slate-900 dark:text-slate-100">${sb.freq}</span>
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${sb.mode}</span>
+                                                <div class="flex items-center gap-0.5">
+                                                    ${sb.licenses.filter(code => state.license === 'All' || state.license === 'E' || (LICENSE_RANK[code] || 99) <= (LICENSE_RANK[state.license] || 4)).map(licenseBadge).join('')}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p class="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${sb.usage}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+
+            container.querySelectorAll('button[data-toggle]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.toggle;
+                    if (state.expanded.has(id)) state.expanded.delete(id);
+                    else state.expanded.add(id);
+                    renderAll();
+                });
+            });
+        }
+
+        function renderTable(bands) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = bands.map(band => {
+                const subBands = band.filteredSubBands || band.subBands;
+                const segments = band.filteredSegments || band.segments;
+                const isFilteredView = state.license !== 'All' && state.license !== 'E' && subBands.length < band.subBands.length;
+                return `
+                <tr class="hover:bg-slate-50 dark:hover:bg-shack-cardHover/60 transition-colors">
+                    <td class="py-3 px-3 sm:px-4 font-bold whitespace-nowrap sticky left-0 z-10 bg-white dark:bg-shack-card border-r border-slate-200/70 dark:border-shack-border">
+                        <div class="flex items-center gap-1.5">
+                            <span>${band.name}</span>
+                            ${band.isUpdated ? `<span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300">2026</span>` : ''}
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 sm:px-4 font-mono text-xs sm:text-sm font-semibold text-sky-700 dark:text-sky-400 whitespace-nowrap">${band.range}</td>
+                    <td class="py-3 px-3 sm:px-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${band.subCategory}</td>
+                    <td class="py-3 px-3 sm:px-4 whitespace-nowrap"><div class="flex items-center gap-1">${(band.filteredLicenses || band.licenses).map(licenseBadge).join('')}</div></td>
+                    <td class="py-3 px-3 sm:px-4 min-w-[140px]">${renderBar(segments, 'h-3')}</td>
+                    <td class="py-3 px-3 sm:px-4 text-xs text-slate-600 dark:text-slate-300">
+                        ${isFilteredView ? `<span class="inline-block mb-1 text-[10px] font-mono font-semibold text-sky-700 dark:text-sky-300">${subBands.length}/${band.subBands.length} segments permitted • </span>` : ''}${band.summary}
+                    </td>
+                </tr>
+            `;
+            }).join('');
+        }
+
+        function renderFilters() {
+            const catEl = document.getElementById('categoryFilters');
+            catEl.innerHTML = CATEGORIES.map(cat => {
+                const active = state.category === cat;
+                return `<button type="button" data-category="${cat}" class="whitespace-nowrap px-3.5 min-h-[38px] rounded-full text-xs font-medium border transition-colors ${
+                    active ? 'bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:border-sky-500 shadow-sm' : 'bg-white dark:bg-shack-card text-slate-600 dark:text-slate-300 border-slate-200 dark:border-shack-border hover:border-sky-400 dark:hover:border-sky-500/60'
+                }">${cat}</button>`;
+            }).join('');
+
+            const licEl = document.getElementById('licenseFilters');
+            licEl.innerHTML = LICENSE_FILTERS.map(lic => {
+                const active = state.license === lic.id;
+                return `<button type="button" data-license="${lic.id}" class="whitespace-nowrap px-3.5 min-h-[38px] rounded-full text-xs font-medium border transition-colors ${
+                    active ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:border-emerald-500 shadow-sm' : 'bg-white dark:bg-shack-card text-slate-600 dark:text-slate-300 border-slate-200 dark:border-shack-border hover:border-emerald-400 dark:hover:border-emerald-500/60'
+                }">${lic.label}</button>`;
+            }).join('');
+
+            catEl.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => { state.category = btn.dataset.category; renderAll(); });
+            });
+            licEl.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => { state.license = btn.dataset.license; renderAll(); });
+            });
+        }
+
+        function renderAll() {
+            renderFilters();
+            const filtered = getFilteredBands();
+            document.getElementById('resultsCount').textContent = `Showing ${filtered.length} of ${BAND_DATA.length} bands`;
+
+            const cardsEl = document.getElementById('cardsContainer');
+            const tableEl = document.getElementById('tableContainer');
+            const emptyEl = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                cardsEl.classList.add('hidden');
+                tableEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            if (state.view === 'cards') {
+                cardsEl.classList.remove('hidden');
+                tableEl.classList.add('hidden');
+                renderCards(filtered);
+            } else {
+                cardsEl.classList.add('hidden');
+                tableEl.classList.remove('hidden');
+                renderTable(filtered);
+            }
+
+            const activeViewClass = ['bg-white', 'dark:bg-sky-500/20', 'text-sky-700', 'dark:text-sky-300', 'shadow-sm'];
+            const inactiveViewClass = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-slate-200'];
+            const cardsBtn = document.getElementById('viewCardsBtn');
+            const tableBtn = document.getElementById('viewTableBtn');
+
+            if (state.view === 'cards') {
+                cardsBtn.classList.add(...activeViewClass);
+                cardsBtn.classList.remove(...inactiveViewClass);
+                tableBtn.classList.remove(...activeViewClass);
+                tableBtn.classList.add(...inactiveViewClass);
+            } else {
+                tableBtn.classList.add(...activeViewClass);
+                tableBtn.classList.remove(...inactiveViewClass);
+                cardsBtn.classList.remove(...activeViewClass);
+                cardsBtn.classList.add(...inactiveViewClass);
+            }
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        searchInput.addEventListener('input', (e) => {
+            state.search = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !state.search);
+            renderAll();
+        });
+        clearSearchBtn.addEventListener('click', () => {
+            state.search = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderAll();
+        });
+
+        document.getElementById('viewCardsBtn').addEventListener('click', () => { state.view = 'cards'; renderAll(); });
+        document.getElementById('viewTableBtn').addEventListener('click', () => { state.view = 'table'; renderAll(); });
+        document.getElementById('toggleCallingBtn').addEventListener('click', () => { document.getElementById('callingStrip').classList.toggle('hidden'); });
+        document.getElementById('expandAllBtn').addEventListener('click', () => { BAND_DATA.forEach(b => state.expanded.add(b.id)); renderAll(); });
+        document.getElementById('collapseAllBtn').addEventListener('click', () => { state.expanded.clear(); renderAll(); });
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            state.search = ''; state.category = 'All'; state.license = 'All';
+            searchInput.value = ''; clearSearchBtn.classList.add('hidden');
+            renderAll();
+        });
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            syncThemeMeta();
+        });
+        const themeToggleMobile = document.getElementById('themeToggleMobile');
+        if (themeToggleMobile) {
+            themeToggleMobile.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+                syncThemeMeta();
+            });
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'light') document.documentElement.classList.remove('dark');
+            else document.documentElement.classList.add('dark');
+            syncThemeMeta();
+        }
+        function syncThemeMeta() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0b0f17' : '#f8fafc');
+        }
+
+        let deferredInstallPrompt = null;
+        let swStateLabel = 'Checking cache...';
+
+        function updateNetworkBadge() {
+            const online = navigator.onLine;
+            const badge = document.getElementById('networkStatusBadge');
+            const dot = document.getElementById('networkStatusDot');
+            const text = document.getElementById('networkStatusText');
+            if (!badge || !dot || !text) return;
+            if (online) {
+                text.textContent = 'Online';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 min-h-[44px] sm:min-h-[38px] rounded-xl text-[11px] sm:text-xs font-mono font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 shrink-0';
+            } else {
+                text.textContent = 'Offline';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 min-h-[44px] sm:min-h-[38px] rounded-xl text-[11px] sm:text-xs font-mono font-medium border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 shrink-0';
+            }
+        }
+
+        function updateInstallModalUI() {
+            const isFile = window.location.protocol === 'file:';
+            const fileNotice = document.getElementById('fileProtocolNotice');
+            const promptBox = document.getElementById('pwaPromptBox');
+            const cacheStatus = document.getElementById('pwaCacheStatus');
+            const installLabel = document.getElementById('installBtnLabel');
+
+            if (fileNotice) fileNotice.classList.toggle('hidden', !isFile);
+            if (promptBox) promptBox.classList.toggle('hidden', !deferredInstallPrompt);
+            if (installLabel) installLabel.textContent = deferredInstallPrompt ? 'Install App' : 'Install';
+
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (cacheStatus) {
+                cacheStatus.textContent = isStandalone
+                    ? `Installed (standalone) • ${swStateLabel}`
+                    : `${navigator.onLine ? 'Online' : 'Offline'} • ${swStateLabel}`;
+            }
+        }
+
+        async function registerServiceWorker() {
+            const isSecureContext = window.isSecureContext || ['localhost', '127.0.0.1'].includes(window.location.hostname);
+            if (window.location.protocol === 'file:' || !isSecureContext || !('serviceWorker' in navigator)) {
+                swStateLabel = window.location.protocol === 'file:'
+                    ? 'file:// mode (SW disabled, data bundled)'
+                    : 'SW unavailable in this context';
+                updateInstallModalUI();
+                return;
+            }
+
+            try {
+                const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+                swStateLabel = reg.active ? 'Offline cache active' : 'Service worker installing...';
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    swStateLabel = 'Offline cache active';
+                    updateInstallModalUI();
+                });
+                if (reg.installing) {
+                    reg.installing.addEventListener('statechange', (e) => {
+                        if (e.target.state === 'activated') {
+                            swStateLabel = 'Offline cache active';
+                            updateInstallModalUI();
+                        }
+                    });
+                }
+            } catch (err) {
+                swStateLabel = 'Add sw.js next to index.html for offline cache';
+                console.warn('Service worker registration failed:', err);
+            }
+            updateInstallModalUI();
+        }
+
+        const pwaModal = document.getElementById('pwaModal');
+        document.getElementById('installStatusBtn').addEventListener('click', () => {
+            updateInstallModalUI();
+            pwaModal.classList.remove('hidden');
+            pwaModal.classList.add('flex');
+        });
+        document.getElementById('closePwaModalBtn').addEventListener('click', () => {
+            pwaModal.classList.add('hidden');
+            pwaModal.classList.remove('flex');
+        });
+        pwaModal.addEventListener('click', (e) => {
+            if (e.target === pwaModal) {
+                pwaModal.classList.add('hidden');
+                pwaModal.classList.remove('flex');
+            }
+        });
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateInstallModalUI();
+        });
+        document.getElementById('triggerInstallBtn').addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            updateInstallModalUI();
+        });
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateInstallModalUI();
+        });
+        window.addEventListener('online', () => { updateNetworkBadge(); updateInstallModalUI(); });
+        window.addEventListener('offline', () => { updateNetworkBadge(); updateInstallModalUI(); });
+
+        initTheme();
+        updateNetworkBadge();
+        updateInstallModalUI();
+        registerServiceWorker();
+        renderAll();
+    </script>
+</body>
+</html>
