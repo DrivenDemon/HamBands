@@ -172,14 +172,14 @@
 
         /* Sticky Header Fallback */
         header {
-            background-color: rgba(11, 15, 23, 0.96);
-            border-bottom: 1px solid #253147;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid #e2e8f0;
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
         }
-        html:not(.dark) header {
-            background-color: rgba(255, 255, 255, 0.95);
-            border-bottom-color: #e2e8f0;
+        html.dark header {
+            background-color: rgba(11, 15, 23, 0.96) !important;
+            border-bottom-color: #253147 !important;
         }
         header > div, main, footer {
             max-width: 80rem;
@@ -196,15 +196,18 @@
             margin: 0;
             font-size: 1.05rem;
             font-weight: 700;
-            color: #f8fafc;
-        }
-        html:not(.dark) header h1 {
             color: #0f172a;
+        }
+        html.dark header h1 {
+            color: #f8fafc !important;
         }
         header p {
             margin: 0;
             font-size: 0.7rem;
-            color: #94a3b8;
+            color: #64748b;
+        }
+        html.dark header p {
+            color: #94a3b8 !important;
         }
         .w-9.h-9, .w-10.h-10 {
             width: 2.25rem;
@@ -213,6 +216,14 @@
             background: rgba(56, 189, 248, 0.14);
             border: 1px solid rgba(56, 189, 248, 0.35);
             color: #38bdf8;
+        }
+
+        /* Theme Toggle Visibility Fix (overrides generic button rule) */
+        #themeToggle { display: none; }
+        #themeToggleMobile { display: inline-flex; }
+        @media (min-width: 640px) {
+            #themeToggle { display: inline-flex !important; }
+            #themeToggleMobile { display: none !important; }
         }
 
         /* Buttons & Inputs Fallback */
@@ -254,10 +265,21 @@
             color: #7dd3fc;
             border-color: rgba(56, 189, 248, 0.4);
         }
+        html:not(.dark) #viewCardsBtn.shadow-sm,
+        html:not(.dark) #viewTableBtn.shadow-sm {
+            background-color: #ffffff;
+            color: #0369a1;
+            border-color: rgba(14, 165, 233, 0.35);
+        }
         #installStatusBtn {
             background-color: rgba(56, 189, 248, 0.12);
             border-color: rgba(56, 189, 248, 0.4);
             color: #7dd3fc;
+        }
+        html:not(.dark) #installStatusBtn {
+            background-color: rgba(14, 165, 233, 0.1);
+            border-color: rgba(14, 165, 233, 0.35);
+            color: #0369a1;
         }
         #searchInput {
             width: 100%;
@@ -304,6 +326,10 @@
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             white-space: nowrap;
         }
+        html:not(.dark) #networkStatusBadge {
+            color: #047857;
+            background: rgba(16, 185, 129, 0.1);
+        }
         #networkStatusDot {
             width: 0.5rem;
             height: 0.5rem;
@@ -333,12 +359,19 @@
             background: rgba(120, 53, 15, 0.18);
             padding: 0.75rem;
         }
+        html:not(.dark) #callingStrip {
+            background: rgba(254, 243, 199, 0.75);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
         #callingStrip h2 {
             margin: 0;
             font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             color: #fcd34d;
+        }
+        html:not(.dark) #callingStrip h2 {
+            color: #92400e;
         }
         #callingStrip > div:last-child {
             display: flex;
@@ -353,6 +386,10 @@
             border-radius: 0.75rem;
             padding: 0.65rem;
             flex-shrink: 0;
+        }
+        html:not(.dark) #callingStrip > div:last-child > div {
+            background: #ffffff;
+            border-color: rgba(245, 158, 11, 0.35);
         }
         #cardsContainer {
             display: grid;
@@ -950,7 +987,7 @@
             category: 'All',
             license: 'All',
             view: 'cards',
-            expanded: new Set(['60m', '2m'])
+            expanded: new Set()
         };
 
         function segmentColor(type) {
